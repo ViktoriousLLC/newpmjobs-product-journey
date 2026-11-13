@@ -458,6 +458,10 @@ section.phase { padding: 0 8px; margin: 0; }
 <a class="side-ph" href="#p58">Phase 58: Getting The Weekly Email Meant Giving Up The Daily One</a>
 <a class="side-ph" href="#p59">Phase 59: The Home Page Barely Mentioned Half Of What I Sell</a>
 <a class="side-ph" href="#p61">Phase 61: My Monday Email Showed Every Number And Told Me Nothing</a>
+<a class="side-ph" href="#p62">Phase 62: Nine People Signed Up And Never Saw The Company Picker</a>
+<a class="side-ph" href="#p63">Phase 63: The Daily Email Was Showing Workday's Logo For AT&T And NVIDIA</a>
+<a class="side-ph" href="#p64">Phase 64: A Role That Asked For Eight Years Was Labeled Early Career</a>
+<a class="side-ph" href="#p65">Phase 65: The Save Button Silently Undid Itself</a>
 <a class="side-st" style="--c:var(--sp7)" href="#ch8"><span class="dot"></span>Stage 8: Launch</a>
 
 <a class="side-st" style="--c:var(--sp8)" href="#ch9"><span class="dot"></span>Stage 9: Post-launch</a>
@@ -469,7 +473,7 @@ section.phase { padding: 0 8px; margin: 0; }
 
 <section class="chapter active" id="ch0">
 <h1 id="top">The Full Build Log</h1>
-<p class="subtitle">All 61 phases of NewPMJobs.com, in detail: every decision, every bug, every fix. The short version lives on <a href="index.html">the journey page</a>, and the <a href="#concepts">Summary of Concepts Learned</a> is at the end of this page.</p>
+<p class="subtitle">All 65 phases of NewPMJobs.com, in detail: every decision, every bug, every fix. The short version lives on <a href="index.html">the journey page</a>, and the <a href="#concepts">Summary of Concepts Learned</a> is at the end of this page.</p>
 <div class="pills" aria-label="Stage navigation">
 <a class="pill" style="--c:var(--sp1)" href="#ch1"><span class="n">1</span>Concept</a>
 <a class="pill" style="--c:var(--sp2)" href="#ch2"><span class="n">2</span>Prototype</a>
@@ -1676,7 +1680,7 @@ The two holes the outside model found are textbook trust boundaries the author m
 <!-- ============ STAGE 7: Pre-production ============ -->
 <section class="chapter" id="ch7">
 <details class="stage" style="--c:var(--sp6)">
-<summary><span class="sg-n">7</span><span class="sg-t"><span class="sg-nm">Pre-production <span style="display:inline-block;font-size:.62rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;background:#fee2e2;color:#b42318;border-radius:999px;padding:2px 9px;margin-left:10px;vertical-align:middle;">In progress</span></span><span class="sg-d">In progress. This is where the catalog grew broad, the job-first feed landed, the data started writing its own weekly content, and analytics began working end to end, the technical dashboards and the user-facing side both. The product should make sense start to finish, not just function. Still in progress: mobile and UI polish are the work ahead.</span></span><span class="sg-ct">14 phases</span><span class="sg-chev">&#8250;</span></summary>
+<summary><span class="sg-n">7</span><span class="sg-t"><span class="sg-nm">Pre-production <span style="display:inline-block;font-size:.62rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;background:#fee2e2;color:#b42318;border-radius:999px;padding:2px 9px;margin-left:10px;vertical-align:middle;">In progress</span></span><span class="sg-d">In progress. This is where the catalog grew broad, the job-first feed landed, the data started writing its own weekly content, and analytics began working end to end, the technical dashboards and the user-facing side both. The product should make sense start to finish, not just function. Still in progress: mobile and UI polish are the work ahead.</span></span><span class="sg-ct">18 phases</span><span class="sg-chev">&#8250;</span></summary>
 <div class="stage-body">
 <section class="phase sp-color-6">
 <details class="pfold"><summary><h2 id="p22">Phase 22: Growing The Catalog The Right Way</h2><span class="pf-chev">&#8250;</span></summary>
@@ -1965,6 +1969,62 @@ This phase pointed the next stretch of product work at activation, the real leak
 </div></details>
 </section>
 
+<hr>
+
+<section class="phase sp-color-6">
+<details class="pfold"><summary><h2 id="p62">Phase 62: Nine People Signed Up And Never Saw The Company Picker</h2><span class="pf-chev">&#8250;</span></summary>
+<div class="pfold-bd">
+<p><strong>Goal:</strong> Between October 13 and 26, nine people created accounts and followed zero companies. The company picker only appears on the home page for accounts that track nothing, but new accounts were being routed to a "choose your mode" screen first. Those nine people never reached the picker and got no email alerts. I didn't know until I checked the data.</p>
+<h3>What I Built</h3>
+<p>New accounts now follow the Tech category by default. The server does it at sign-in time, right after accepting the token, so it happens on whatever page the person lands, not only on the home page. A one-time server-side mark prevents it from running twice, and an account that later unfollows Tech doesn't get it back automatically. The "Add a company" button also changed: before, it sent an account with no chosen mode back to the mode-selection screen; now it goes straight to the picker.</p>
+<h3>Key Decision</h3>
+<p>I considered a prompt at sign-in asking the person to choose their starting point. That would have been more explicit. But it adds friction to sign-up, and most new users don't know what they want yet. Getting them to the product with a sensible starting point, with an easy way to change it, was the lower-friction path.</p>
+<h3>What I Learned</h3>
+<p>If getting to the first useful action depends on a specific order of steps, users who arrive via a different path skip the action entirely. The picker worked fine. The assumption that every new account would hit the home page before anything else was wrong.</p>
+</div></details>
+</section>
+
+<hr>
+
+<section class="phase sp-color-6">
+<details class="pfold"><summary><h2 id="p63">Phase 63: The Daily Email Was Showing Workday's Logo For AT&T And NVIDIA</h2><span class="pf-chev">&#8250;</span></summary>
+<div class="pfold-bd">
+<p><strong>Goal:</strong> On October 27 I looked at the daily email and saw Workday's "W" logo for AT&T, NVIDIA, Vanguard, PNC and Raytheon, and a grey globe for JPMorgan Chase and Walmart. The email was asking Google's favicon service for the logo of the careers-page host, and when that host is Workday's, you get Workday's logo. The website fixed this in May. The email never got the fix.</p>
+<h3>What I Built</h3>
+<p>The email now follows the same three-step logic the website uses: the company's own registered domain first (1,111 of 1,303 companies have one stored); then a rule for Workday, Oracle and other job-board tenants that extracts the company suffix from the tenant URL; then the careers-page host, where a "careers.company.com" subdomain still carries the right brand. The logic lives in one shared file with tests on real catalog rows, and both the email and the website call the same function.</p>
+<h3>What I Learned</h3>
+<p>A bug you fix in one place can still live in a second place that has its own copy of the same code. The email renderer and the website each had their own logo-resolution function, and when the website's improved, the email's fell behind. One function called by both is the only fix that actually holds.</p>
+</div></details>
+</section>
+
+<hr>
+
+<section class="phase sp-color-6">
+<details class="pfold"><summary><h2 id="p64">Phase 64: A Role That Asked For Eight Years Was Labeled Early Career</h2><span class="pf-chev">&#8250;</span></summary>
+<div class="pfold-bd">
+<p><strong>Goal:</strong> A user reported that a "Product Manager" role asking for 8 or more years of experience was showing as "Early" on the feed. The level label came from the job title alone, and "Product Manager" with no seniority signal in the title defaults to early career.</p>
+<h3>What I Built</h3>
+<p>The classifier now also reads stated years of experience from the job description. A title that's undecided on its own becomes Mid at 5 or more years required (taking the minimum of a range, so "2 to 5 years" counts as 2). A Junior or Associate title stays Early unless the role asks for 7 or more years. Director and Senior titles still take priority. For Greenhouse, the most common platform, job descriptions weren't being fetched because pulling them on every board multiplied the download 12 to 19 times. The fix fetches descriptions only for new jobs whose title alone is undecided, at most 10 per company per run, with a 5-second timeout. A failure falls back to the title and gets logged.</p>
+<h3>Key Decision</h3>
+<p>I chose not to relabel existing jobs. The database doesn't store descriptions, so backfilling would mean re-fetching from live APIs: expensive and rate-limited. Existing rows stay as they are; only new jobs get the improved rule.</p>
+<h3>What I Learned</h3>
+<p>"Product Manager" is the standard title for roles from entry-level to VP. A title-only classifier will always lose information at that boundary. Adding a second signal (stated years) doesn't solve every case, but it fixes the clearest outliers without changing the architecture.</p>
+</div></details>
+</section>
+
+<hr>
+
+<section class="phase sp-color-6">
+<details class="pfold"><summary><h2 id="p65">Phase 65: The Save Button Silently Undid Itself</h2><span class="pf-chev">&#8250;</span></summary>
+<div class="pfold-bd">
+<p><strong>Goal:</strong> Saving a job is only allowed for companies you follow. When you clicked the star for a company you weren't following, the page flipped it optimistically, got a 403 from the server, and flipped it back. No message. A user tried three times and stopped.</p>
+<h3>What I Built</h3>
+<p>The page now checks the user's followed-companies list before sending anything. For a company the user doesn't follow, the star shows a small "Follow Company to save its jobs" prompt. Clicking Follow subscribes the user, then saves the star they originally clicked. If any step fails, the star reverts and the server's reason is shown. The access rule itself didn't change.</p>
+<h3>What I Learned</h3>
+<p>Optimistic UI needs a recovery path that's as visible as the original action. Flipping back quietly is worse than not flipping at all. A silent undo is about as bad as a silent failure in a scraper: the user assumes the feature is broken, not that there's a step they missed.</p>
+</div></details>
+</section>
+
 <div class="chapter-nav">
   <button type="button" class="cn-prev" data-go="ch6"><span class="cn-dir">Previous</span>6. Beta</button>
   <button type="button" class="cn-next" data-go="ch8"><span class="cn-dir">Next chapter</span>8. Launch</button>
@@ -2088,6 +2148,10 @@ This phase pointed the next stretch of product work at activation, the real leak
 <tr><td>62</td><td>Break it first</td><td>Break what a test protects and watch it fail before you trust the test.</td><td>Phase 58</td></tr>
 <tr><td>63</td><td>Server-side reports</td><td>The server makes the report, so closing the tab doesn't lose it.</td><td>Phase 60</td></tr>
 <tr><td>64</td><td>Lead with what to do</td><td>Start a metrics email with what needs action, then show the trends.</td><td>Phase 61</td></tr>
+<tr><td>65</td><td>Arrival-path assumption</td><td>When a new-user flow depends on a specific first screen, users who arrive a different way skip it entirely.</td><td>Phase 62</td></tr>
+<tr><td>66</td><td>Duplicate display logic</td><td>Display code in two places drifts; one function called by both is the fix that holds.</td><td>Phase 63</td></tr>
+<tr><td>67</td><td>Multi-signal classification</td><td>A title-only classifier loses information at the boundary; a second signal fixes the clearest outliers without changing the architecture.</td><td>Phase 64</td></tr>
+<tr><td>68</td><td>Visible recovery</td><td>Optimistic UI that fails silently is worse than not trying; the recovery path must be as clear as the original action.</td><td>Phase 65</td></tr>
 </tbody>
 </table>
 </div>
