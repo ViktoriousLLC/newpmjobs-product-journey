@@ -458,6 +458,8 @@ section.phase { padding: 0 8px; margin: 0; }
 <a class="side-ph" href="#p58">Phase 58: Getting The Weekly Email Meant Giving Up The Daily One</a>
 <a class="side-ph" href="#p59">Phase 59: The Home Page Barely Mentioned Half Of What I Sell</a>
 <a class="side-ph" href="#p61">Phase 61: My Monday Email Showed Every Number And Told Me Nothing</a>
+<a class="side-ph" href="#p62">Phase 62: Workday Refused 119 Of My 169 Companies In One Day, And I Could Only Fix Part Of It</a>
+<a class="side-ph" href="#p63">Phase 63: The Deploy Script Now Checks Whether It's Safe To Deploy Before It Does Anything</a>
 <a class="side-st" style="--c:var(--sp7)" href="#ch8"><span class="dot"></span>Stage 8: Launch</a>
 
 <a class="side-st" style="--c:var(--sp8)" href="#ch9"><span class="dot"></span>Stage 9: Post-launch</a>
@@ -469,7 +471,7 @@ section.phase { padding: 0 8px; margin: 0; }
 
 <section class="chapter active" id="ch0">
 <h1 id="top">The Full Build Log</h1>
-<p class="subtitle">All 61 phases of NewPMJobs.com, in detail: every decision, every bug, every fix. The short version lives on <a href="index.html">the journey page</a>, and the <a href="#concepts">Summary of Concepts Learned</a> is at the end of this page.</p>
+<p class="subtitle">All 63 phases of NewPMJobs.com, in detail: every decision, every bug, every fix. The short version lives on <a href="index.html">the journey page</a>, and the <a href="#concepts">Summary of Concepts Learned</a> is at the end of this page.</p>
 <div class="pills" aria-label="Stage navigation">
 <a class="pill" style="--c:var(--sp1)" href="#ch1"><span class="n">1</span>Concept</a>
 <a class="pill" style="--c:var(--sp2)" href="#ch2"><span class="n">2</span>Prototype</a>
@@ -1676,7 +1678,7 @@ The two holes the outside model found are textbook trust boundaries the author m
 <!-- ============ STAGE 7: Pre-production ============ -->
 <section class="chapter" id="ch7">
 <details class="stage" style="--c:var(--sp6)">
-<summary><span class="sg-n">7</span><span class="sg-t"><span class="sg-nm">Pre-production <span style="display:inline-block;font-size:.62rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;background:#fee2e2;color:#b42318;border-radius:999px;padding:2px 9px;margin-left:10px;vertical-align:middle;">In progress</span></span><span class="sg-d">In progress. This is where the catalog grew broad, the job-first feed landed, the data started writing its own weekly content, and analytics began working end to end, the technical dashboards and the user-facing side both. The product should make sense start to finish, not just function. Still in progress: mobile and UI polish are the work ahead.</span></span><span class="sg-ct">14 phases</span><span class="sg-chev">&#8250;</span></summary>
+<summary><span class="sg-n">7</span><span class="sg-t"><span class="sg-nm">Pre-production <span style="display:inline-block;font-size:.62rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;background:#fee2e2;color:#b42318;border-radius:999px;padding:2px 9px;margin-left:10px;vertical-align:middle;">In progress</span></span><span class="sg-d">In progress. This is where the catalog grew broad, the job-first feed landed, the data started writing its own weekly content, and analytics began working end to end, the technical dashboards and the user-facing side both. The product should make sense start to finish, not just function. Still in progress: mobile and UI polish are the work ahead.</span></span><span class="sg-ct">16 phases</span><span class="sg-chev">&#8250;</span></summary>
 <div class="stage-body">
 <section class="phase sp-color-6">
 <details class="pfold"><summary><h2 id="p22">Phase 22: Growing The Catalog The Right Way</h2><span class="pf-chev">&#8250;</span></summary>
@@ -1965,6 +1967,32 @@ This phase pointed the next stretch of product work at activation, the real leak
 </div></details>
 </section>
 
+<section class="phase sp-color-6">
+<details class="pfold"><summary><h2 id="p62">Phase 62: Workday Refused 119 Of My 169 Companies In One Day, And I Could Only Fix Part Of It</h2><span class="pf-chev">&#8250;</span></summary>
+<div class="pfold-bd">
+<p class="phase-sub">rate limiting, measurement, and knowing which problem you're actually solving</p>
+<p><strong>Goal:</strong> Workday is the platform the most enterprise companies use. I had 169 Workday companies in the catalog. On November 26th the daily run read only 20 of them successfully on the first try. The other 119 were refused on all five attempts, which meant subscribers to those companies got nothing that morning.</p>
+<h3>What I Built</h3>
+<p>Before writing any code I pulled the request logs for every daily run from November 21 to 27. The measurement showed something specific: the very first Workday request of every single run was refused, before any burst of parallel requests could have triggered anything. That means a pacing fix that just slows things down can't touch page 0. The first-request block is at the host level, before my request count matters.</p>
+<p>So I split the problem in two. The host-level first-request refusal I took back as a separate decision. The part I could fix: 33 boards were getting cut off partway through their pages because requests were coming 300ms apart, too fast for Workday mid-scrape. I added <code>requestPacer.ts</code>, a process-wide 1,000ms minimum gap between every Workday HTTP request.</p>
+<h3>What I Learned</h3>
+<p>Measuring first told me the shape of the problem before I wrote a line of code, and the shape told me which fix was worth building. The first-request block and the mid-board rate limit look like the same error in the log, but they need completely different answers. If I had just shipped the pacing fix without measuring, I'd have called it done and still had the same 20-of-169 on the worst days.</p>
+</div></details>
+</section>
+
+<section class="phase sp-color-6">
+<details class="pfold"><summary><h2 id="p63">Phase 63: The Deploy Script Now Checks Whether It's Safe To Deploy Before It Does Anything</h2><span class="pf-chev">&#8250;</span></summary>
+<div class="pfold-bd">
+<p class="phase-sub">protecting the daily run from the person who runs it</p>
+<p><strong>Goal:</strong> The daily scraper run is the product's one job. Users depend on it going out every morning. On November 26th I deployed while it was live and killed it at company 1,565 of 1,570. Two days later, same thing, same position in the run.</p>
+<h3>What I Built</h3>
+<p>The only way to deploy the daily-scrape-worker is through <code>tools/deploy-worker.cjs</code>. So I put the safety check inside that script. Before it does anything else it calls <code>GET /api/cron/run-active</code>. If the run is live, it refuses and exits. If the clock is inside 13:25 to 16:30 UTC (the cron fires at 14:00; every run from September 29 to November 27 finished before 15:57), it refuses and exits. Only after both checks pass does it proceed.</p>
+<p><code>--check</code> runs only the guard so you can test it without deploying. <code>--force "&lt;reason&gt;"</code> overrides both checks and prints exactly what it overrode, so an intentional override is always explained in the logs. The decision logic is in a separate pure function (<code>deployGuardLogic.cjs</code>) with 14 tests covering the cases I actually care about: live run, inside the window, run-active unreachable, the edge between.</p>
+<h3>What I Learned</h3>
+<p>A guard you have to remember to run separately from the action it protects will eventually be skipped. The deploy path for this service was already one script; putting the guard inside that script meant the guard runs every time, including by me in a hurry.</p>
+</div></details>
+</section>
+
 <div class="chapter-nav">
   <button type="button" class="cn-prev" data-go="ch6"><span class="cn-dir">Previous</span>6. Beta</button>
   <button type="button" class="cn-next" data-go="ch8"><span class="cn-dir">Next chapter</span>8. Launch</button>
@@ -2088,6 +2116,8 @@ This phase pointed the next stretch of product work at activation, the real leak
 <tr><td>62</td><td>Break it first</td><td>Break what a test protects and watch it fail before you trust the test.</td><td>Phase 58</td></tr>
 <tr><td>63</td><td>Server-side reports</td><td>The server makes the report, so closing the tab doesn't lose it.</td><td>Phase 60</td></tr>
 <tr><td>64</td><td>Lead with what to do</td><td>Start a metrics email with what needs action, then show the trends.</td><td>Phase 61</td></tr>
+<tr><td>65</td><td>Measure the shape of the problem first</td><td>Pull the logs before writing code. The first-request block and mid-board rate limit look like the same error but need completely different fixes.</td><td>Phase 62</td></tr>
+<tr><td>66</td><td>Guard at the action point</td><td>A check that runs separately from the risky action will eventually be skipped. Put the guard inside the action itself.</td><td>Phase 63</td></tr>
 </tbody>
 </table>
 </div>
